@@ -4,10 +4,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.ojalgo.optimisation.ExpressionsBasedModel;
-import org.ojalgo.optimisation.integer.RelaxedMIPCase;
+import org.ojalgo.optimisation.linear.RelaxedMIPLIB;
 
 @Disabled
-public class RelaxedMIPCaseWithGurobi extends RelaxedMIPCase {
+public class RelaxedMIPCaseWithGurobi extends RelaxedMIPLIB {
 
     @BeforeEach
     void configure() {

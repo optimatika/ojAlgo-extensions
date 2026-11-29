@@ -25,10 +25,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.ojalgo.optimisation.ExpressionsBasedModel;
-import org.ojalgo.optimisation.integer.RelaxedMIPCase;
+import org.ojalgo.optimisation.linear.RelaxedMIPLIB;
 import org.ojalgo.optimisation.solver.acm.SolverACM;
 
-public class RelaxedMIPCaseWithACM extends RelaxedMIPCase {
+public class RelaxedMIPCaseWithACM extends RelaxedMIPLIB {
 
     @BeforeAll
     public static void configure() {
