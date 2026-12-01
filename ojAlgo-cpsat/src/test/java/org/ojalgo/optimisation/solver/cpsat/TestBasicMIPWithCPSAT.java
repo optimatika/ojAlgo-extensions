@@ -1,8 +1,10 @@
 package org.ojalgo.optimisation.solver.cpsat;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.ojalgo.TestUtils;
 import org.ojalgo.optimisation.ExpressionsBasedModel;
 import org.ojalgo.optimisation.ExpressionsBasedModel.Integration;
 import org.ojalgo.optimisation.Optimisation;
@@ -70,6 +72,37 @@ public class TestBasicMIPWithCPSAT extends TestBasicMIP {
                 throw new AssertionError("Expected an infeasible/invalid state, got: " + actual.getState());
             }
         }
+    }
+
+    /**
+     * With 12 decimals and variables up to 1e11 the objective's integer factors would overflow, so CP-SAT gets
+     * factors rounded to fewer decimals, and its objective function value is that of the rounded objective.
+     * The value handed back must be the model's own.
+     *
+     * <pre>{@code
+     * max  0.123456789012*x + 0.987654321098*y
+     * s.t. x + y <= 1.5e11
+     *      0 <= x, y <= 1e11, integer
+     * }</pre>
+     *
+     * The optimum is x = 5e10 and y = 1e11, with objective function value 104938271560.4
+     */
+    @Test
+    public void testRoundedObjectiveFactors() {
+
+        ExpressionsBasedModel model = new ExpressionsBasedModel();
+
+        Variable x = model.newVariable("x").integer().lower(0).upper(100_000_000_000L).weight(new BigDecimal("0.123456789012"));
+        Variable y = model.newVariable("y").integer().lower(0).upper(100_000_000_000L).weight(new BigDecimal("0.987654321098"));
+
+        model.newExpression("total").upper(150_000_000_000L).set(x, 1).set(y, 1);
+
+        Result result = model.maximise(SolverCPSAT.INTEGRATION);
+
+        TestUtils.assertTrue(result.getState().isOptimal());
+        TestUtils.assertEquals(50_000_000_000.0, result.doubleValue(0), 0.5);
+        TestUtils.assertEquals(100_000_000_000.0, result.doubleValue(1), 0.5);
+        TestUtils.assertEquals(104_938_271_560.4, result.getValue(), 0.001);
     }
 
     @Override

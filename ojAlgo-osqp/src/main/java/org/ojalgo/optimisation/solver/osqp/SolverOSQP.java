@@ -515,6 +515,10 @@ public final class SolverOSQP implements Optimisation.Solver, UpdatableSolver {
         return myReducedGradient[index];
     }
 
+    /**
+     * OSQP's (almost) dual infeasible status is UNBOUNDED. Like the states that are not feasible, it comes
+     * without a solution and without an objective function value.
+     */
     @Override
     public Optimisation.Result solve(final Result kickStarter) {
 
@@ -545,7 +549,7 @@ public final class SolverOSQP implements Optimisation.Solver, UpdatableSolver {
             return Optimisation.Result.of(Optimisation.State.FAILED, new double[myNumVars]);
         }
 
-        if (!state.isFeasible()) {
+        if (!state.isFeasible() || state == Optimisation.State.UNBOUNDED) {
 
             myDualY = null;
             myReducedGradient = null;

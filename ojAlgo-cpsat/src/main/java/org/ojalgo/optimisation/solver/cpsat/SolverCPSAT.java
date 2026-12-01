@@ -439,6 +439,11 @@ public final class SolverCPSAT implements Optimisation.Solver {
             double objectiveScale = ADJUSTED_OBJECTIVE ? objective.getAdjustmentFactor() : ONE;
             double objectiveConstant = ExpressionsBasedModel.Integration.getObjectiveConstant(model);
 
+            double[] objectiveFactors = new double[variables.size()];
+            for (IntIndex key : objective.getLinearKeySet()) {
+                objectiveFactors[key.index] = objective.doubleValue(key, false);
+            }
+
             // The MIP gap, only if configured to be something other than the default – the absolute gap in the
             // objective's (scaled) units
             Optional<NumberContext> gap = model.options.getConfiguredGapTolerance();
@@ -447,7 +452,7 @@ public final class SolverCPSAT implements Optimisation.Solver {
                 parameters.setAbsoluteGapLimit(gap.get().getAbsoluteError() * objectiveScale);
             }
 
-            return new SolverCPSAT(modelProtoBytes, parameters.toByteArray(), variables.size(), model.options, varScales, objectiveScale, objectiveConstant);
+            return new SolverCPSAT(modelProtoBytes, parameters.toByteArray(), variables.size(), model.options, varScales, objectiveFactors, objectiveConstant);
         }
 
         /**
@@ -967,16 +972,16 @@ public final class SolverCPSAT implements Optimisation.Solver {
      */
     private final double myObjectiveConstant;
     /**
-     * The objective's adjustment factor – the objective CP-SAT solves is scaled by this.
+     * The objective function's linear factors, in model units, by variable index.
      */
-    private final double myObjectiveScale;
+    private final double[] myObjectiveFactors;
     private final byte[] myParamsProtoBytes;
     private final long myTimeAbortMillis;
     private final long myTimeSufficeMillis;
     private final int[] myVariableScales;
 
     SolverCPSAT(final byte[] modelProtoBytes, final byte[] paramsProtoBytes, final int numVars, final Optimisation.Options options, final int[] variableScales,
-            final double objectiveScale, final double objectiveConstant) {
+            final double[] objectiveFactors, final double objectiveConstant) {
         super();
         myModelProtoBytes = modelProtoBytes;
         myParamsProtoBytes = paramsProtoBytes;
@@ -986,7 +991,7 @@ public final class SolverCPSAT implements Optimisation.Solver {
         myTimeAbortMillis = options.time_abort;
         myTimeSufficeMillis = options.time_suffice;
         myVariableScales = variableScales;
-        myObjectiveScale = objectiveScale;
+        myObjectiveFactors = objectiveFactors;
         myObjectiveConstant = objectiveConstant;
         myEnv = CPSATBindings.newEnv();
     }
@@ -998,6 +1003,10 @@ public final class SolverCPSAT implements Optimisation.Solver {
         }
     }
 
+    /**
+     * The objective function value is the model's, evaluated at the solution with the model's own factors –
+     * the objective CP-SAT solves has factors scaled, and possibly rounded, to integers.
+     */
     @Override
     public Optimisation.Result solve(final Optimisation.Result kickStarter) {
 
@@ -1053,7 +1062,10 @@ public final class SolverCPSAT implements Optimisation.Solver {
                 solution[i] = myVariableScales[i] != 0 ? BigDecimal.valueOf(response.solution[i], myVariableScales[i]).doubleValue() : response.solution[i];
             }
 
-            double value = response.objectiveValue / myObjectiveScale + myObjectiveConstant;
+            double value = myObjectiveConstant;
+            for (int i = 0; i < myNumVars; i++) {
+                value += myObjectiveFactors[i] * solution[i];
+            }
 
             return Optimisation.Result.of(value, state, solution);
 
