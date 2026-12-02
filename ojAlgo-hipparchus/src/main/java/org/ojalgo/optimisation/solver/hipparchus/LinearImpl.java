@@ -63,7 +63,9 @@ abstract class LinearImpl<S extends MultivariateOptimizer> extends AbstractImpl<
             }
 
             for (ConstraintTemplate range : ranges) {
-                if (range.isLower()) {
+                // With no variable negative the NonNegativeConstraint already enforces a lower bound of 0
+                boolean implied = !negative && range.variable >= 0 && range.lower == ZERO;
+                if (range.isLower() && !implied) {
                     constraints.add(new LinearConstraint(range.body, Relationship.GEQ, range.lower));
                 }
                 if (range.isUpper()) {

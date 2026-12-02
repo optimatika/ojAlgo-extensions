@@ -115,12 +115,10 @@ public final class SolverACM implements Optimisation.Solver {
                 }
             });
 
-            boolean anyVariableNegative = false;
+            boolean anyVariableNegative = variables.stream().anyMatch(Variable::isNegative);
             Variable tmpVariable;
             for (int i = 0; i < nbVariables; i++) {
                 tmpVariable = variables.get(i);
-
-                anyVariableNegative |= tmpVariable.isNegative();
 
                 if (tmpVariable.isConstraint()) {
 
@@ -130,9 +128,11 @@ public final class SolverACM implements Optimisation.Solver {
                     if (tmpVariable.isEqualityConstraint()) {
                         constraints.add(new LinearConstraint(coeffs, Relationship.EQ, tmpVariable.getUpperLimit(ADJUSTED_BOUNDS, Double.POSITIVE_INFINITY)));
                     } else {
-                        if (tmpVariable.isLowerConstraint()) {
-                            constraints
-                                    .add(new LinearConstraint(coeffs, Relationship.GEQ, tmpVariable.getLowerLimit(ADJUSTED_BOUNDS, Double.NEGATIVE_INFINITY)));
+                        double lower = tmpVariable.getLowerLimit(ADJUSTED_BOUNDS, Double.NEGATIVE_INFINITY);
+                        // With no variable negative the NonNegativeConstraint already enforces a lower bound of 0
+                        boolean implied = !anyVariableNegative && lower == ZERO;
+                        if (tmpVariable.isLowerConstraint() && !implied) {
+                            constraints.add(new LinearConstraint(coeffs, Relationship.GEQ, lower));
                         }
                         if (tmpVariable.isUpperConstraint()) {
                             constraints

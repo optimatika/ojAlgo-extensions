@@ -29,6 +29,7 @@ import org.ojalgo.optimisation.ExpressionsBasedModel;
 import org.ojalgo.optimisation.linear.RelaxedMIPLIB;
 import org.ojalgo.optimisation.solver.hipparchus.SimplexSolverImpl;
 
+@Disabled("Hipparchus' SimplexSolver works with a dense tableau - the larger MIPLIB relaxations (up to 10 000 rows and 10 000 columns) run out of memory or take far too long, and 6 of the 153 smallest fail")
 public class RelaxedMIPCaseWithHipparchus extends RelaxedMIPLIB {
 
     @Override

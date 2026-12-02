@@ -27,7 +27,7 @@ public class ConfiguratorTest {
      * Solves with the ADMM optimiser, with a tighter tolerance set by the configurator, and returns the
      * settings passed to the optimiser.
      */
-    private static ADMMQPOption solve(final Integer equilibration) {
+    private static ADMMQPOption solve(final int equilibration) {
 
         AtomicReference<ADMMQPOption> passed = new AtomicReference<>();
 
@@ -72,7 +72,7 @@ public class ConfiguratorTest {
      */
     @Test
     public void testDefaultScaling() {
-        ADMMQPOption settings = ConfiguratorTest.solve(null);
+        ADMMQPOption settings = ConfiguratorTest.solve(-1);
         TestUtils.assertEquals(ADMMQPOption.DEFAULT_SCALING, settings.isScaling());
         TestUtils.assertEquals(ADMMQPOption.DEFAULT_SCALING_MAX_ITERATION, settings.getScaleMaxIteration());
     }
