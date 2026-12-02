@@ -28,6 +28,7 @@ import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.function.Supplier;
 
 import org.ojalgo.array.ArrayR064;
@@ -111,6 +112,23 @@ public final class SolverHiGHS implements Optimisation.Solver, UpdatableSolver {
                 MemorySegment parallel = HiGHSBindings.allocateString(arena, "parallel");
                 MemorySegment on = HiGHSBindings.allocateString(arena, "on");
                 HiGHSBindings.setStringOptionValue(highs, parallel, on);
+            }
+
+            // Scaling, only if configured. The simplex solver's scaling has no iteration count - 0 turns it off,
+            // and otherwise it is left as it is. The PDLP solver's Ruiz iterations are the configured number - 0
+            // turns all its scaling off. HiGHS' interior point solvers do no scaling.
+            OptionalInt equilibration = options.getConfiguredEquilibration();
+            if (equilibration.isPresent()) {
+                int nbIterations = equilibration.getAsInt();
+                if (nbIterations > 0) {
+                    MemorySegment pdlpRuizIterations = HiGHSBindings.allocateString(arena, "pdlp_ruiz_iterations");
+                    HiGHSBindings.setIntOptionValue(highs, pdlpRuizIterations, nbIterations);
+                } else {
+                    MemorySegment simplexScaleStrategy = HiGHSBindings.allocateString(arena, "simplex_scale_strategy");
+                    HiGHSBindings.setIntOptionValue(highs, simplexScaleStrategy, 0);
+                    MemorySegment pdlpScalingMode = HiGHSBindings.allocateString(arena, "pdlp_scaling_mode");
+                    HiGHSBindings.setIntOptionValue(highs, pdlpScalingMode, 0);
+                }
             }
 
             //            double feasTol = options.feasibility.epsilon();

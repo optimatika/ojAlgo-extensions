@@ -26,6 +26,7 @@ import static org.ojalgo.function.constant.PrimitiveMath.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -127,6 +128,13 @@ public final class SolverJOptimizer implements Optimisation.Solver {
 
             if (request instanceof LPOptimizationRequest) {
                 ((LPOptimizationRequest) request).setPresolvingDisabled(true);
+            }
+
+            // The rescaling, only if configured to be off (0). It has no iteration count, so otherwise it is
+            // left as it is.
+            OptionalInt equilibration = options.getConfiguredEquilibration();
+            if (equilibration.isPresent() && equilibration.getAsInt() == 0) {
+                request.setRescalingDisabled(true);
             }
 
         }

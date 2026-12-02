@@ -755,8 +755,8 @@ final class HiGHSBindings {
 
     /**
      * Releases the calling thread's scheduler, so that the next solve on this thread starts one with the
-     * number of threads it asks for. Must not be called while a solve is running on this thread. Does
-     * nothing with a HiGHS build that lacks the function.
+     * number of threads it asks for. Must not be called while a solve is running on this thread. Does nothing
+     * with a HiGHS build that lacks the function.
      */
     static void resetGlobalScheduler() {
 

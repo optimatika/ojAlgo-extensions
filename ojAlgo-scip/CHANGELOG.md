@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Added
 
 - A configured MIP gap (`Options.getConfiguredGapTolerance()`) is passed on to SCIP (`limits/gap` and `limits/absgap`).
+- A configured equilibration (`Options.getConfiguredEquilibration()`, new in ojAlgo 58.1.0) of 0 turns off SCIP's LP scaling (`lp/scaling`). It has no iteration count, so any other value leaves it as it is.
 
 ### Changed
 

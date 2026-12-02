@@ -93,8 +93,8 @@ abstract class ConvexImpl<S extends ConstraintOptimizer> extends AbstractImpl<S,
 
         /**
          * Whether the optimiser accepts nonlinear constraints. The constraints are then passed as one
-         * {@link EqualityConstraint} and one {@link InequalityConstraint}, each with the value and Jacobian of
-         * all its rows, linear and quadratic. False by default.
+         * {@link EqualityConstraint} and one {@link InequalityConstraint}, each with the value and Jacobian
+         * of all its rows, linear and quadratic. False by default.
          */
         boolean isQuadraticConstraintSupported() {
             return false;

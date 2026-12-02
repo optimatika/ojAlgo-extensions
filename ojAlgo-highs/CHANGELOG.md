@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Results include dual values, HiGHS' row duals, following the convention introduced in ojAlgo 57.5.0.
 - Infeasibility certificates: an `INFEASIBLE` result for a continuous model has HiGHS' dual ray as its dual values, plus the certificate's reduced gradient.
 - A configured MIP gap (`Options.getConfiguredGapTolerance()`) is passed on to HiGHS (`mip_rel_gap` and `mip_abs_gap`).
+- A configured equilibration (`Options.getConfiguredEquilibration()`, new in ojAlgo 58.1.0) is passed on to HiGHS: 0 turns off the scaling (`simplex_scale_strategy` and `pdlp_scaling_mode`), and a positive number is the PDLP solver's number of Ruiz iterations (`pdlp_ruiz_iterations`). The simplex solver's scaling has no iteration count.
 
 ### Changed
 

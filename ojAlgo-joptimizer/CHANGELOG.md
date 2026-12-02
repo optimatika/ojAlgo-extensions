@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - Convexity check: non-convex quadratic objectives or constraints, and two-sided (or equality) quadratic constraints, are rejected with an `IllegalArgumentException`.
 - An LP that fails is solved once more with JOptimizer's default tolerances. That second attempt can be customised by overriding `Configurator.configureFallback(...)`.
+- A configured equilibration (`Options.getConfiguredEquilibration()`, new in ojAlgo 58.1.0) of 0 turns off JOptimizer's rescaling (`setRescalingDisabled`). It has no iteration count, so any other value leaves it as it is.
 
 ### Changed
 

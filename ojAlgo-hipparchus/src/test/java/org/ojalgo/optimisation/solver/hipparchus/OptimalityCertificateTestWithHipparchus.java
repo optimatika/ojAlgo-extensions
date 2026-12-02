@@ -16,11 +16,12 @@ import org.ojalgo.type.keyvalue.KeyValue;
 public class OptimalityCertificateTestWithHipparchus extends OptimalityCertificateTest {
 
     /**
-     * The ADMM optimiser's default tolerance is 1e-5, without polishing.
+     * The ADMM optimiser's default tolerance is 1e-5, without polishing, and by default without scaling –
+     * constraints are violated by up to about 5e-5.
      */
     @Override
     protected NumberContext getAccuracy() {
-        return NumberContext.of(4);
+        return NumberContext.of(3);
     }
 
     /**

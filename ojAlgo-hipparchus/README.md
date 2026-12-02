@@ -13,7 +13,7 @@
 ojAlgo integration with [Hipparchus](https://hipparchus.org).
 
 - Classes to convert between ojAlgo and Hipparchus matrix implementations. In particular Hipparchus' matrix instances can have their elements supplied directly to ojAlgo's matrix decomposition internal storage without allocating intermediate memory.
-- Use Hipparchus' optimisers with ojAlgo's `ExpressionsBasedModel`. `SolverHipparchus.INTEGRATION` solves LP with `SimplexSolver`, convex QP with `QPDualActiveSolver`, and models with convex quadratic constraints (QCQP) with `SQPOptimizerS2`. Each optimiser also has its own integration: `SimplexSolverImpl`, `QPDualActiveSolverImpl`, `ADMMQPOptimizerImpl` and `SQPOptimizerImplS2` (and the deprecated `SQPOptimizerImplGM` and `SQPOptimizerImplS`).
+- Use Hipparchus' optimisers with ojAlgo's `ExpressionsBasedModel`. `SolverHipparchus.INTEGRATION` solves LP with `SimplexSolver`, convex QP with `QPDualActiveSolver`, and models with convex quadratic constraints (QCQP) with `SQPOptimizerS2`. Each optimiser also has its own integration: `SimplexSolverImpl`, `QPDualActiveSolverImpl`, `ADMMQPOptimizerImpl` and `SQPOptimizerImplS2`.
 
 ## Usage
 
@@ -27,6 +27,30 @@ or
 
 ```java
 model.minimise(SolverHipparchus.INTEGRATION);
+```
+
+Hipparchus' own default settings are used, except where noted in the optimisers' documentation. The ADMM optimiser's scaling (off by default since Hipparchus 5.0) is set with `Options.equilibration` – 0 turns it off, and a positive number turns it on with at most that many iterations:
+
+```java
+model.options.equilibration = 10;
+```
+
+To customise other settings, subclass an optimiser's configurator and add or change the `OptimizationData` passed to it. For example, to set a tighter tolerance for the ADMM optimiser:
+
+```java
+environment.setConfigurator(new ADMMQPOptimizerImpl.Configurator() {
+
+    @Override
+    protected void configure(List<OptimizationData> data, Optimisation.Options options) {
+        super.configure(data, options);
+        for (OptimizationData item : data) {
+            if (item instanceof ADMMQPOption settings) {
+                settings.setEps(1.0E-7);
+            }
+        }
+    }
+
+});
 ```
 
 ## Model size and time limits

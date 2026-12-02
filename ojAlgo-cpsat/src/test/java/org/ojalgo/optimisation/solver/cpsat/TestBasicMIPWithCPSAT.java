@@ -75,9 +75,9 @@ public class TestBasicMIPWithCPSAT extends TestBasicMIP {
     }
 
     /**
-     * With 12 decimals and variables up to 1e11 the objective's integer factors would overflow, so CP-SAT gets
-     * factors rounded to fewer decimals, and its objective function value is that of the rounded objective.
-     * The value handed back must be the model's own.
+     * With 12 decimals and variables up to 1e11 the objective's integer factors would overflow, so CP-SAT
+     * gets factors rounded to fewer decimals, and its objective function value is that of the rounded
+     * objective. The value handed back must be the model's own.
      *
      * <pre>{@code
      * max  0.123456789012*x + 0.987654321098*y

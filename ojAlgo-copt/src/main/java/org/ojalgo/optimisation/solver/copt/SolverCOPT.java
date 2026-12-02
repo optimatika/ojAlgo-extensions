@@ -26,6 +26,7 @@ import static org.ojalgo.function.constant.PrimitiveMath.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -60,8 +61,8 @@ public final class SolverCOPT implements Optimisation.Solver, UpdatableSolver {
 
         /**
          * Turns off logging, requests a Farkas ray – so that an infeasible LP has an infeasibility
-         * certificate – and passes on the time and iteration limits, the parallelism and a configured
-         * feasibility tolerance.
+         * certificate – and passes on the time and iteration limits, the parallelism, a configured
+         * feasibility tolerance and a configured equilibration of 0 (turns off the scaling).
          */
         protected void configure(final copt.Model delegateSolver, final Optimisation.Options options) {
             try {
@@ -90,6 +91,13 @@ public final class SolverCOPT implements Optimisation.Solver, UpdatableSolver {
                     double tolerance = feasibility.get().getAbsoluteError();
                     delegateSolver.setDblParam(DblParam.FeasTol, Math.min(Math.max(tolerance, 1E-9), 1E-4));
                     delegateSolver.setDblParam(DblParam.IntTol, Math.min(Math.max(tolerance, 1E-9), 1E-1));
+                }
+
+                // The scaling, only if configured to be off (0). It has no iteration count, so otherwise it is
+                // left as it is.
+                OptionalInt equilibration = options.getConfiguredEquilibration();
+                if (equilibration.isPresent() && equilibration.getAsInt() == 0) {
+                    delegateSolver.setIntParam(IntParam.Scaling, 0);
                 }
 
             } catch (CoptException cause) {

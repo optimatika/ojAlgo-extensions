@@ -39,9 +39,10 @@ import org.ojalgo.optimisation.ExpressionsBasedModel;
 import org.ojalgo.optimisation.Optimisation;
 
 /**
- * Hipparchus' {@link SQPOptimizerS2}, the replacement for its deprecated {@code SQPOptimizerS} and
- * {@code SQPOptimizerGM}. It is a general nonlinear (SQP) optimiser – for convex QP the
- * {@link QPDualActiveSolverImpl} (that this optimiser uses for its sub-problems) is faster and more accurate.
+ * Hipparchus' {@link SQPOptimizerS2}, the replacement for its {@code SQPOptimizerS} and
+ * {@code SQPOptimizerGM} (removed in Hipparchus 5.0). It is a general nonlinear (SQP) optimiser – for convex
+ * QP the {@link QPDualActiveSolverImpl} (that this optimiser uses for its sub-problems) is faster and more
+ * accurate.
  * <p>
  * Unlike the other optimisers it also handles convex quadratic constraints (QCQP): one-sided, with a positive
  * semidefinite quadratic form if the upper limit is set, or a negative semidefinite one if the lower limit
@@ -58,13 +59,29 @@ import org.ojalgo.optimisation.Optimisation;
  * solution, see {@link #getOptimalityViolation(LagrangeSolution, Translation)}. Otherwise the result has
  * none. With the (small) Maros-Meszaros QP models that was the case for most.
  * <p>
- * The optimiser has no infeasibility detection, and returns whatever it has when it stops. A solution that does
- * not satisfy the constraints, with the same tolerance as the optimiser's own convergence test, gives a
+ * The optimiser has no infeasibility detection, and returns whatever it has when it stops. A solution that
+ * does not satisfy the constraints, with the same tolerance as the optimiser's own convergence test, gives a
  * {@link Optimisation.State#FAILED} result.
  */
 public final class SQPOptimizerImplS2 extends ConvexImpl<SQPOptimizerS2> {
 
     public static class Configurator extends AbstractImpl.Configurator<SQPOptimizerS2> {
+
+        /**
+         * An {@link SQPOption} with the objective's and constraints' own gradients, and the iteration limit
+         * if {@link Optimisation.Options#iterations_abort} is set. Whether a solution satisfies the
+         * constraints is checked with the default convergence tolerance, {@link SQPOption#DEFAULT_EPSILON},
+         * also if another is set.
+         */
+        @Override
+        protected void configure(final List<OptimizationData> data, final Optimisation.Options options) {
+            SQPOption settings = new SQPOption();
+            settings.setGradientMode(GradientMode.EXTERNAL);
+            if (options.iterations_abort < Integer.MAX_VALUE) {
+                settings.setMaxIteration(options.iterations_abort);
+            }
+            data.add(settings);
+        }
 
         @Override
         SQPOptimizerS2 newDelegateSolver(final Options options) {
@@ -104,16 +121,6 @@ public final class SQPOptimizerImplS2 extends ConvexImpl<SQPOptimizerS2> {
 
     SQPOptimizerImplS2(final Translation translation, final Options options, final AbstractImpl.Configurator<SQPOptimizerS2> configurator) {
         super(translation, options, configurator);
-    }
-
-    @Override
-    void addSettings(final List<OptimizationData> data, final Optimisation.Options options) {
-        SQPOption settings = new SQPOption();
-        settings.setGradientMode(GradientMode.EXTERNAL);
-        if (options.iterations_abort < Integer.MAX_VALUE) {
-            settings.setMaxIteration(options.iterations_abort);
-        }
-        data.add(settings);
     }
 
     /**

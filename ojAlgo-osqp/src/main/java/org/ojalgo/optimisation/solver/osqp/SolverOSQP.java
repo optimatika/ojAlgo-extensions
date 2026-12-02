@@ -29,6 +29,7 @@ import java.lang.foreign.ValueLayout;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.function.Supplier;
 
 import org.ojalgo.array.ArrayR064;
@@ -94,6 +95,13 @@ public final class SolverOSQP implements Optimisation.Solver, UpdatableSolver {
             long effectiveTimeMillis = Math.min(options.time_suffice, options.time_abort);
             if (effectiveTimeMillis > 0L) {
                 OSQPBindings.setTimeLimit(settings, effectiveTimeMillis / 1_000.0);
+            }
+
+            // The number of Ruiz scaling iterations, only if configured - 0 turns scaling off. Only used at
+            // setup, not by updateSettings(..).
+            OptionalInt equilibration = options.getConfiguredEquilibration();
+            if (equilibration.isPresent()) {
+                OSQPBindings.setScaling(settings, equilibration.getAsInt());
             }
 
             // The feasibility tolerance, only if configured to be something other than the default - a

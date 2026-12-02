@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 
@@ -107,6 +108,15 @@ public final class SolverClarabel implements Optimisation.Solver {
             int parallelism = options.getParallelism();
             if (parallelism > 0) {
                 ClarabelBindings.setMaxThreads(settings, parallelism);
+            }
+
+            // The (maximum) number of Ruiz equilibration iterations, only if configured - 0 turns it off.
+            OptionalInt equilibration = options.getConfiguredEquilibration();
+            if (equilibration.isPresent()) {
+                ClarabelBindings.setEquilibrateEnable(settings, equilibration.getAsInt() > 0);
+                if (equilibration.getAsInt() > 0) {
+                    ClarabelBindings.setEquilibrateMaxIter(settings, equilibration.getAsInt());
+                }
             }
         }
 

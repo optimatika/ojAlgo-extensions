@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 - Results include dual values, for the model's constraints and for variable bounds, following the convention introduced in ojAlgo 57.5.0.
 - Infeasibility certificates: an `INFEASIBLE` result has OSQP's certificate of primal infeasibility as its dual values, plus the certificate's reduced gradient.
+- A configured equilibration (`Options.getConfiguredEquilibration()`, new in ojAlgo 58.1.0) is passed on to OSQP as `scaling`, the number of scaling iterations – 0 turns it off.
 
 ### Changed
 

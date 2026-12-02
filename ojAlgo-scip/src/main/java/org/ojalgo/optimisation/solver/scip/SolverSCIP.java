@@ -29,6 +29,7 @@ import java.lang.foreign.ValueLayout;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 
 import org.ojalgo.concurrent.InterruptForwarder;
@@ -100,6 +101,14 @@ public final class SolverSCIP implements Optimisation.Solver, UpdatableSolver {
             // 23s; it costs ~13% on the easy set models that solved regardless.
             MemorySegment maxRounds = SCIPBindings.allocateString(arena, "presolving/milp/maxrounds");
             SCIPBindings.setIntParamIfPresent(scip, maxRounds, nbConstraints <= PAPILO_THRESHOLD ? 0 : -1);
+
+            // The LP scaling, only if configured to be off (0). It has no iteration count, so otherwise it is
+            // left as it is.
+            OptionalInt equilibration = options.getConfiguredEquilibration();
+            if (equilibration.isPresent() && equilibration.getAsInt() == 0) {
+                MemorySegment lpScaling = SCIPBindings.allocateString(arena, "lp/scaling");
+                SCIPBindings.setIntParam(scip, lpScaling, 0);
+            }
         }
 
         /**

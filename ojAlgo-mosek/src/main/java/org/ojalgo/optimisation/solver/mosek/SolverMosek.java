@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -103,6 +104,14 @@ public final class SolverMosek implements Optimisation.Solver {
                 task.putdouparam(dparam.basis_tol_x, tolerance);
                 task.putdouparam(dparam.mio_tol_feas, Math.min(tolerance, 1E-3));
                 task.putdouparam(dparam.mio_tol_abs_relax_int, tolerance);
+            }
+
+            // The scaling, only if configured to be off (0). It has no iteration count, so otherwise it is left
+            // as it is.
+            OptionalInt equilibration = options.getConfiguredEquilibration();
+            if (equilibration.isPresent() && equilibration.getAsInt() == 0) {
+                task.putintparam(iparam.intpnt_scaling, scalingtype.none.value);
+                task.putintparam(iparam.sim_scaling, scalingtype.none.value);
             }
 
             return task;

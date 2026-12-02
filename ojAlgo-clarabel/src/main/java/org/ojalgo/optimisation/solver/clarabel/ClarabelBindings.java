@@ -115,6 +115,8 @@ final class ClarabelBindings {
     private static final VarHandle SETTINGS_TOL_INFEAS_ABS = SETTINGS_LAYOUT.varHandle(MemoryLayout.PathElement.groupElement("tol_infeas_abs"));
     private static final VarHandle SETTINGS_TOL_INFEAS_REL = SETTINGS_LAYOUT.varHandle(MemoryLayout.PathElement.groupElement("tol_infeas_rel"));
     private static final VarHandle SETTINGS_MAX_THREADS = SETTINGS_LAYOUT.varHandle(MemoryLayout.PathElement.groupElement("max_threads"));
+    private static final VarHandle SETTINGS_EQUILIBRATE_ENABLE = SETTINGS_LAYOUT.varHandle(MemoryLayout.PathElement.groupElement("equilibrate_enable"));
+    private static final VarHandle SETTINGS_EQUILIBRATE_MAX_ITER = SETTINGS_LAYOUT.varHandle(MemoryLayout.PathElement.groupElement("equilibrate_max_iter"));
 
     private static final Linker LINKER = Linker.nativeLinker();
     private static final SymbolLookup LOOKUP;
@@ -326,6 +328,14 @@ final class ClarabelBindings {
 
     static void setMaxThreads(final MemorySegment settings, final int value) {
         SETTINGS_MAX_THREADS.set(settings, 0L, value);
+    }
+
+    static void setEquilibrateEnable(final MemorySegment settings, final boolean value) {
+        SETTINGS_EQUILIBRATE_ENABLE.set(settings, 0L, value);
+    }
+
+    static void setEquilibrateMaxIter(final MemorySegment settings, final int value) {
+        SETTINGS_EQUILIBRATE_MAX_ITER.set(settings, 0L, value);
     }
 
     static MemorySegment allocateCscMatrix(final Arena arena) {

@@ -10,8 +10,8 @@ import org.ojalgo.type.keyvalue.KeyValue;
 /**
  * The SQPOptimizerS2 optimiser, for quadratic problems and quadratic constraints – the latter also with
  * {@link SolverHipparchus}, that uses that optimiser for them. Its results have dual values only if its
- * multipliers satisfy the optimality conditions, see {@link SQPOptimizerImplS2}, so they are not checked
- * here – {@link SQPOptimizerImplTest#testSQPOptimizerS2DualValues()} does that.
+ * multipliers satisfy the optimality conditions, see {@link SQPOptimizerImplS2}, so they are not checked here
+ * – {@link SQPOptimizerImplTest#testSQPOptimizerS2DualValues()} does that.
  */
 public class OptimalityCertificateTestWithHipparchusS2 extends OptimalityCertificateTest {
 

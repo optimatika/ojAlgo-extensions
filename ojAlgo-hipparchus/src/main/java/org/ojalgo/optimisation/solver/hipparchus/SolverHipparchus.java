@@ -27,9 +27,9 @@ import org.ojalgo.optimisation.Optimisation;
 
 /**
  * Integration with Hipparchus. LP is solved with its {@link SimplexSolver}, convex QP with its
- * {@code QPDualActiveSolver}, see {@link QPDualActiveSolverImpl}, and models with convex quadratic constraints
- * (QCQP) with its {@code SQPOptimizerS2}, see {@link SQPOptimizerImplS2}. For QCQP the result has dual values
- * only if that optimiser's multipliers satisfy the optimality conditions.
+ * {@code QPDualActiveSolver}, see {@link QPDualActiveSolverImpl}, and models with convex quadratic
+ * constraints (QCQP) with its {@code SQPOptimizerS2}, see {@link SQPOptimizerImplS2}. For QCQP the result has
+ * dual values only if that optimiser's multipliers satisfy the optimality conditions.
  *
  * @author apete
  */

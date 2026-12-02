@@ -28,6 +28,7 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.stream.Collectors;
 
 import org.ojalgo.array.ArrayR064;
@@ -121,6 +122,13 @@ public final class SolverCPLEX implements Optimisation.Solver, UpdatableSolver {
                 retVal.setParam(IloCplex.DoubleParam.EpInt, Math.min(tolerance, 0.5));
             }
             retVal.setParam(IloCplex.DoubleParam.EpOpt, OPTIMALITY_TOLERANCE);
+
+            // The scaling, only if configured to be off (0). It has no iteration count, so otherwise it is left
+            // as it is.
+            OptionalInt equilibration = options.getConfiguredEquilibration();
+            if (equilibration.isPresent() && equilibration.getAsInt() == 0) {
+                retVal.setParam(IloCplex.Param.Read.Scale, -1);
+            }
 
             int parallelism = options.getParallelism();
             if (parallelism > 0) {

@@ -80,7 +80,8 @@ public class MarosMeszarosVALUESWithCPLEX {
     }
 
     /**
-     * By default CPLEX only solves convex QPs, and checks that [Q] is positive semidefinite - it refuses VALUES.
+     * By default CPLEX only solves convex QPs, and checks that [Q] is positive semidefinite - it refuses
+     * VALUES.
      */
     @Test
     public void testConvexOnly() throws Exception {

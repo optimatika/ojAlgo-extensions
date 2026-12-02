@@ -26,6 +26,7 @@ import static org.ojalgo.function.constant.PrimitiveMath.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -107,6 +108,13 @@ public final class SolverGurobi implements Optimisation.Solver, UpdatableSolver 
                     double tolerance = feasibility.get().getAbsoluteError();
                     model.set(GRB.DoubleParam.FeasibilityTol, Math.min(Math.max(tolerance, 1E-9), 1E-2));
                     model.set(GRB.DoubleParam.IntFeasTol, Math.min(Math.max(tolerance, 1E-9), 1E-1));
+                }
+
+                // The scaling, only if configured to be off (0). It has no iteration count, so otherwise it is
+                // left as it is.
+                OptionalInt equilibration = options.getConfiguredEquilibration();
+                if (equilibration.isPresent() && equilibration.getAsInt() == 0) {
+                    model.set(GRB.IntParam.ScaleFlag, 0);
                 }
 
             } catch (GRBException cause) {

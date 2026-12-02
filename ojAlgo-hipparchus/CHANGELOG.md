@@ -13,19 +13,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - `QPDualActiveSolverImpl`, for convex QP with Hipparchus' new `QPDualActiveSolver` – the dual active-set method of Goldfarb and Idnani. It solves accurately, provides dual values, and detects infeasibility. The model must be convex – Hipparchus regularises the Hessian until it can be factorised, so a non-convex model is not detected.
 - `SQPOptimizerImplS2`, for convex QP and QCQP with Hipparchus' new `SQPOptimizerS2`, the replacement for `SQPOptimizerS` and `SQPOptimizerGM`. The optimiser may return the multipliers of the previous iterate rather than those of the solution, so they are used for dual values and the reduced gradient only if they satisfy the optimality conditions at the solution. With the Maros-Meszaros QP models that was the case for only 5 of 26 – the other results have no dual values. It has no infeasibility detection: a solution that does not satisfy the constraints gives a `FAILED` result. With Hipparchus' default convergence tolerance (1e-7) the constraints may be violated by up to its square root – quadratic constraints were satisfied to about 6 digits.
 - Quadratic constraints, with `SQPOptimizerImplS2` and with `SolverHipparchus` (that uses it for them). They must be convex – one-sided, with a positive semidefinite quadratic form if the upper limit is set, or a negative semidefinite one if the lower limit is. A model with any other quadratic constraint is not handled: `isCapable(..)` is false, and a forced integration throws an `IllegalArgumentException`. The objective may be linear or quadratic.
+- Hipparchus' settings can be customised, as with the other ojAlgo extensions: subclass an optimiser's configurator, for example `ADMMQPOptimizerImpl.Configurator`, and override `configure(List<OptimizationData>, Optimisation.Options)` to add or change the settings passed to the optimiser – for example a tighter tolerance in the `ADMMQPOption`. Set it with `ExpressionsBasedModel.setConfigurator(..)` or `Optimisation.Environment.setConfigurator(..)`.
+- A configured equilibration (`Options.getConfiguredEquilibration()`, new in ojAlgo 58.1.0) is passed on to `ADMMQPOptimizerImpl`: 0 turns the scaling off, and a positive number turns it on with at most that many iterations.
 
 ### Changed
 
 - Requires Java 22 (was Java 11). Development has moved to target the latest version of ojAlgo, which requires at least Java 22.
-- Updated Hipparchus to 4.1 (was 4.0.3).
+- Updated Hipparchus to 5.0 (was 4.0.3).
 - `SolverHipparchus` solves convex QP with `QPDualActiveSolverImpl` (was `ADMMQPOptimizerImpl`). It is much more accurate (ADMM's tolerance is 1e-5) and faster, and an infeasible problem gives an `INFEASIBLE` result (rather than `FAILED` when the iteration limit is reached). With the Maros-Meszaros test set it solved 42 of 48 models – the other 6, each with 10 000 variables, did not finish within 5 minutes (the solver works with dense matrices).
-- Hipparchus 4.1 fixed the scaling (equilibration) in its ADMM optimiser, so `ADMMQPOptimizerImpl` results can differ slightly.
+- Hipparchus 4.1 fixed the scaling (Ruiz equilibration) in its ADMM optimiser, and Hipparchus 5.0 disabled it by default. `ADMMQPOptimizerImpl` uses Hipparchus' defaults, so it no longer scales. With the small Maros-Meszaros models (up to 300 variables and constraints) the constraint violations are then typically 2–5 times larger, one model fewer is solved (30 of 43), and an optimisation that fails does so sooner. Scaling can be enabled by setting `Options.equilibration`, see Added. `OptimalityCertificateTestWithHipparchus` now checks the ADMM results to 3 digits (was 4).
 - `LinearOptimizerEBM` solves with ojAlgo's `LinearSolver`, that since ojAlgo 57.6.0 can return values that differ in the last digit (0.9999999999999999 rather than 1.0). `SimplexSolverTest.testEpsilon`, that compared with zero tolerance, now allows 1e-7.
 - `RelaxedMIPCaseWithHipparchus.testNeos3421095cinca`, inherited from ojAlgo's `RelaxedMIPCase` since 57.6.0, is disabled. The model has big-M rows with 1E+17 coefficients, and Hipparchus' `SimplexSolver` leaves the binaries at 0 (rather than about 1E-13), violating those rows by up to 67 000. The objective function value is correct.
 
-### Deprecated
+### Removed
 
-- `SQPOptimizerImplGM` and `SQPOptimizerImplS` – Hipparchus deprecated `SQPOptimizerGM` and `SQPOptimizerS`, and will remove them in 5.0. Use `QPDualActiveSolverImpl` or `SQPOptimizerImplS2` instead. They are also unreliable, and with an infeasible problem they may never return: they solve their QP sub-problems with an ADMM optimiser of their own, that has no iteration limit (and none can be set).
+- `SQPOptimizerImplGM` and `SQPOptimizerImplS` – Hipparchus 5.0 removed `SQPOptimizerGM` and `SQPOptimizerS`. Use `QPDualActiveSolverImpl` or `SQPOptimizerImplS2` instead. They were also unreliable, and with an infeasible problem they could never return: they solved their QP sub-problems with an ADMM optimiser of their own, that had no iteration limit (and none could be set).
 
 ## [2.2.0] – 2026-10-16
 

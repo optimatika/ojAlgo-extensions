@@ -48,6 +48,16 @@ public final class QPDualActiveSolverImpl extends ConvexImpl<QPDualActiveSolver>
 
     public static class Configurator extends AbstractImpl.Configurator<QPDualActiveSolver> {
 
+        /**
+         * A {@link QPDualActiveSolverOption} with the tolerance {@value QPDualActiveSolverImpl#EPSILON}.
+         */
+        @Override
+        protected void configure(final List<OptimizationData> data, final Optimisation.Options options) {
+            QPDualActiveSolverOption settings = new QPDualActiveSolverOption();
+            settings.setEps(EPSILON);
+            data.add(settings);
+        }
+
         @Override
         QPDualActiveSolver newDelegateSolver(final Options options) {
             return new QPDualActiveSolver();
@@ -86,13 +96,6 @@ public final class QPDualActiveSolverImpl extends ConvexImpl<QPDualActiveSolver>
 
     QPDualActiveSolverImpl(final Translation translation, final Options options, final AbstractImpl.Configurator<QPDualActiveSolver> configurator) {
         super(translation, options, configurator);
-    }
-
-    @Override
-    void addSettings(final List<OptimizationData> data, final Optimisation.Options options) {
-        QPDualActiveSolverOption settings = new QPDualActiveSolverOption();
-        settings.setEps(EPSILON);
-        data.add(settings);
     }
 
     /**

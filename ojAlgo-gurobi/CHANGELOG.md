@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 > Corresponds to changes in the `develop` branch since the last release
 
+### Added
+
+- A configured equilibration (`Options.getConfiguredEquilibration()`, new in ojAlgo 58.1.0) of 0 turns off Gurobi's scaling (`ScaleFlag`). It has no iteration count, so any other value leaves it as it is.
+
 ### Changed
 
 - Requires Java 22 (was Java 11). Development has moved to target the latest version of ojAlgo, which requires at least Java 22.

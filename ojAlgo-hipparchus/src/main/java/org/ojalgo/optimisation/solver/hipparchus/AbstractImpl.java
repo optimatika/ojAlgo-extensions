@@ -46,7 +46,27 @@ import org.ojalgo.structure.Structure2D.IntRowColumn;
 
 abstract class AbstractImpl<S extends BaseMultivariateOptimizer<R>, R> implements Optimisation.Solver {
 
+    /**
+     * Subclass an optimiser's configurator, for example {@link ADMMQPOptimizerImpl.Configurator}, to
+     * customise Hipparchus' settings. Set it via {@link ExpressionsBasedModel#setConfigurator(Object)} or
+     * {@link Optimisation.Environment#setConfigurator(Object)}.
+     */
     public static abstract class Configurator<S extends BaseMultivariateOptimizer<?>> {
+
+        /**
+         * Settings, as {@link OptimizationData}, to pass to the Hipparchus optimiser together with the
+         * problem. Override to add or change settings, for example to set a tighter tolerance in the
+         * {@code ADMMQPOption} that {@link ADMMQPOptimizerImpl.Configurator} adds. Call super to keep this
+         * module's settings, those that follow from the {@link Optimisation.Options} included – an optimiser
+         * uses the last of each kind of setting, so to change one of those, modify it (in the list) rather
+         * than add another.
+         *
+         * @param data    the problem, and the iteration limit if any, to add settings to
+         * @param options the model's solver options
+         */
+        protected void configure(final List<OptimizationData> data, final Optimisation.Options options) {
+            // None by default
+        }
 
         abstract S newDelegateSolver(Optimisation.Options options);
 
@@ -220,8 +240,8 @@ abstract class AbstractImpl<S extends BaseMultivariateOptimizer<R>, R> implement
     }
 
     /**
-     * The quadratic part of a constraint, Σ v x(r) x(c) over the expression's quadratic factors – the
-     * factor of a row/column pair, and that of its transpose, are separate terms.
+     * The quadratic part of a constraint, Σ v x(r) x(c) over the expression's quadratic factors – the factor
+     * of a row/column pair, and that of its transpose, are separate terms.
      */
     static final class QuadraticPart {
 
@@ -364,7 +384,7 @@ abstract class AbstractImpl<S extends BaseMultivariateOptimizer<R>, R> implement
             if (iterationLimit < Integer.MAX_VALUE) {
                 data.add(new MaxIter(iterationLimit));
             }
-            this.addSettings(data, myOptions);
+            myConfigurator.configure(data, myOptions);
             R solutionAndValue = solver.optimize(data.toArray(new OptimizationData[data.size()]));
 
             Optimisation.State state = this.extractState(solutionAndValue, myTranslation);
@@ -392,14 +412,6 @@ abstract class AbstractImpl<S extends BaseMultivariateOptimizer<R>, R> implement
             // or MathIllegalArgumentException on some problems)
             return new Optimisation.Result(Optimisation.State.FAILED, Double.NaN, kickStarter);
         }
-    }
-
-    /**
-     * Settings, as {@link OptimizationData}, to pass to the Hipparchus optimiser together with the problem.
-     * None by default.
-     */
-    void addSettings(final List<OptimizationData> data, final Optimisation.Options options) {
-        // None by default
     }
 
     /**

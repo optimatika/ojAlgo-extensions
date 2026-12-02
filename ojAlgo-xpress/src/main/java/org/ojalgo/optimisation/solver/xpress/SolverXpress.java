@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
@@ -89,6 +90,13 @@ public final class SolverXpress implements Optimisation.Solver, UpdatableSolver 
                 double tolerance = feasibility.get().getAbsoluteError();
                 problem.setDblControl(XPRSconstants.FEASTOL, Math.min(Math.max(tolerance, 1E-9), 1E-2));
                 problem.setDblControl(XPRSconstants.MIPTOL, Math.min(Math.max(tolerance, 1E-9), 0.5));
+            }
+
+            // The scaling, only if configured to be off (0). It has no iteration count, so otherwise it is left
+            // as it is. Setting SCALING also turns off AUTOSCALING.
+            OptionalInt equilibration = options.getConfiguredEquilibration();
+            if (equilibration.isPresent() && equilibration.getAsInt() == 0) {
+                problem.setIntControl(XPRSconstants.SCALING, 0);
             }
         }
 
