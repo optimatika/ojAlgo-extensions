@@ -27,7 +27,7 @@ import org.ojalgo.optimisation.ExpressionsBasedModel;
 import org.ojalgo.optimisation.integer.MIPLIBTheEasySet;
 import org.ojalgo.optimisation.solver.acm.SolverACM;
 
-@Disabled
+@Disabled("ojAlgo's IntegerSolver does the branch-and-bound, and SolverACM solves every node's LP relaxation from scratch - a dense tableau and no warm start")
 public class MIPLIBTheEasySetWithACM extends MIPLIBTheEasySet {
 
     @BeforeAll
