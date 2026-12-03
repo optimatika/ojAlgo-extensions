@@ -22,6 +22,15 @@ public class OptimalityCertificateTestWithOSQP extends OptimalityCertificateTest
         return NumberContext.of(5);
     }
 
+    /**
+     * With OSQP's default termination tolerances (1e-3) a multiplier and its slack can both be small but
+     * non-zero – a product of about 1E-6 with the scaled QP.
+     */
+    @Override
+    protected NumberContext getComplementarityAccuracy() {
+        return NumberContext.of(5);
+    }
+
     @Override
     protected List<KeyValue<String, ExpressionsBasedModel.Integration<?>>> getIntegerIntegrations() {
         return List.of();

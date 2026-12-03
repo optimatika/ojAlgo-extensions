@@ -66,14 +66,18 @@ public final class SolverOSQP implements Optimisation.Solver, UpdatableSolver {
     public static class Configurator {
 
         /**
-         * The relative termination tolerance, for the primal and the dual residuals alike, unless a
-         * feasibility tolerance is configured. OSQP's own default is 1e-3. This is the loosest value (with
-         * polishing on) that the tests in this module pass with. All other tolerances are at OSQP's defaults.
-         */
-        private static final double EPS_REL = 2E-4;
-
-        /**
-         * Configure OSQP settings before solving.
+         * Configure OSQP settings before solving. OSQP's own defaults are used, except that polishing is on,
+         * and that the iteration and time limits, the equilibration and the feasibility tolerance are passed
+         * on if configured.
+         * <p>
+         * The termination tolerances are then OSQP's defaults, 1e-3 (absolute and relative). Polishing often
+         * does not succeed, or is skipped when no constraint is active, and then the result is only as
+         * accurate as that. Tighter tolerances – a configured feasibility tolerance – solve more models
+         * accurately, but need more iterations. With the 48 Maros-Meszaros QP models and the 64 qpbenchmark
+         * MPC models, absolute and relative tolerances of 1e-6, an iteration limit of 20 000 and
+         * infeasibility tolerances of 1e-5 (OSQP's 1e-4 then reported some feasible models infeasible) solved
+         * 43 and 64 to 4 digits. With a relative tolerance of 2e-4 and OSQP's other defaults it was 36 and
+         * 61.
          *
          * @param settings OSQP settings struct, already populated with OSQP's own defaults
          * @param options  the model's solver options
@@ -112,8 +116,6 @@ public final class SolverOSQP implements Optimisation.Solver, UpdatableSolver {
             if (feasibility.isPresent()) {
                 OSQPBindings.setEpsAbs(settings, feasibility.get().getAbsoluteError());
                 OSQPBindings.setEpsRel(settings, feasibility.get().getRelativeError());
-            } else {
-                OSQPBindings.setEpsRel(settings, EPS_REL);
             }
         }
 
