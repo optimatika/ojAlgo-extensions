@@ -27,7 +27,7 @@
         <dependency>
             <groupId>org.ssclab</groupId>
             <artifactId>SSC-LP</artifactId>
-            <version>4.8.1</version>
+            <version>4.8.2</version>
         </dependency>
     </dependencies>
 </project>
