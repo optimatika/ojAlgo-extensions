@@ -130,14 +130,14 @@ public final class SolverClarabel implements Optimisation.Solver {
          */
         private static final boolean ADJUSTED_BOUNDS = false;
         /**
-         * An interior point method's certificate is approximate.
-         */
-        private static final double CERTIFICATE_NOISE = 1E-6;
-        /**
          * Applies to the quadratic constraints too.
          */
         private static final boolean ADJUSTED_CONSTRAINTS = true;
         private static final boolean ADJUSTED_OBJECTIVE = true;
+        /**
+         * An interior point method's certificate is approximate.
+         */
+        private static final double CERTIFICATE_NOISE = 1E-6;
 
         Integration() {
             super();
@@ -749,11 +749,11 @@ public final class SolverClarabel implements Optimisation.Solver {
      * The objective's adjustment factor – the objective Clarabel solves is scaled by this.
      */
     private final double myObjectiveScale;
+    private final MemorySegment mySolver;
     /**
      * The thread inside {@link #solve(Result)}, whose interrupt flag the callback reports.
      */
     private volatile Thread mySolving = null;
-    private final MemorySegment mySolver;
     /**
      * For each variable, the row of its upper bound (or its level, if it is fixed), or -1 if it has none.
      */
