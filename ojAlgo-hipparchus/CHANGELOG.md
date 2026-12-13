@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 > Corresponds to changes in the `develop` branch since the last release
 
+## [3.0.0] – 2026-12-13
+
+Built with ojAlgo 58.1.0 and Hipparchus 5.0.
+
 ### Added
 
 - `QPDualActiveSolverImpl`, for convex QP with Hipparchus' new `QPDualActiveSolver` – the dual active-set method of Goldfarb and Idnani. It solves accurately, provides dual values, and detects infeasibility. The model must be convex – Hipparchus regularises the Hessian until it can be factorised, so a non-convex model is not detected.
