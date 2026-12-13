@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 > Corresponds to changes in the `develop` branch since the last release
 
+## [2.2.0] – 2026-12-13
+
+Built with ojAlgo 58.1.0 and HiGHS 1.16.0 (installed separately).
+
 ### Added
 
 - Results include dual values, HiGHS' row duals, following the convention introduced in ojAlgo 57.5.0.

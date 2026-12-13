@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 > Corresponds to changes in the `develop` branch since the last release
 
+## [1.2.0] – 2026-12-13
+
+Built with ojAlgo 58.1.0 and Clarabel 0.11.1 (built from source and installed separately).
+
 ### Added
 
 - A configured equilibration (`Options.getConfiguredEquilibration()`, new in ojAlgo 58.1.0) is passed on to Clarabel: 0 turns equilibration off (`equilibrate_enable`), and a positive number is the maximum number of iterations (`equilibrate_max_iter`).
