@@ -29,13 +29,13 @@ Read the individual README files in the respective module directories for more i
 
 ## New releases
 
-Each release is built against one specific version of its third-party library. [Optimatika subscribers](https://www.optimatika.se/subscription/) can request a new release of any module — for example one built against the solver version they run.
+Each release is built against one specific version of its third-party library. [Optimatika subscribers](https://www.optimatika.se/subscription/?utm_source=github-readme&utm_campaign=ojalgo-extensions) can request a new release of any module — for example one built against the solver version they run.
 
 ## Support
 
 - Bugs: [issues](https://github.com/optimatika/ojAlgo-extensions/issues) – open to everyone, and every credible report is looked into.
 - Questions: [Discussions](https://github.com/optimatika/ojAlgo/discussions) – answered for those who contribute something.
-- Are the integrations part of your business? Then pay for support: [Optimatika subscribers](https://www.optimatika.se/subscription/) get private answers, and can request new releases.
+- Are the integrations part of your business? Then pay for support: [Optimatika subscribers](https://www.optimatika.se/subscription/?utm_source=github-readme&utm_campaign=ojalgo-extensions) get private answers, and can request new releases.
 
 More in [SUPPORT.md](https://github.com/optimatika/.github/blob/master/SUPPORT.md).
 

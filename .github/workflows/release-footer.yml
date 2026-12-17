@@ -1,0 +1,15 @@
+name: Release footer
+
+# Adds the Optimatika footer to the notes of each published release. The workflow and the footer
+# text are shared, in the organisation's .github repository.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  footer:
+    uses: optimatika/.github/.github/workflows/release-footer.yml@master
