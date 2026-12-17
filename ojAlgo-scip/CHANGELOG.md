@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 > Corresponds to changes in the `develop` branch since the last release
 
+## [1.2.0] – 2026-12-17
+
+Built with ojAlgo 58.2.0 and SCIP 10.1.0 (installed separately).
+
 ### Added
 
 - A configured MIP gap (`Options.getConfiguredGapTolerance()`) is passed on to SCIP (`limits/gap` and `limits/absgap`).
