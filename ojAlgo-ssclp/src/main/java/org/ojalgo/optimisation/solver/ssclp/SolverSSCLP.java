@@ -60,8 +60,8 @@ public final class SolverSSCLP implements Optimisation.Solver {
     public static class Configurator {
 
         /**
-         * Configure the LP solver instance (continuous problems). Override to set additional options such as
-         * parallelisation, tolerances, or a custom title.
+         * Configure the LP solver instance (continuous problems). The iteration limit is passed on. Override
+         * to set additional options such as tolerances or a custom title.
          */
         protected LP configure(final LP solver, final Optimisation.Options options) throws Exception {
 
@@ -73,13 +73,20 @@ public final class SolverSSCLP implements Optimisation.Solver {
         }
 
         /**
-         * Configure the MILP solver instance (with integer variables). Override to set additional options
-         * such as thread count, branch-and-bound limits, or epsilons.
+         * Configure the MILP solver instance (with integer variables). The iteration limit and the
+         * parallelism (thread count) are passed on. Override to set additional options such as
+         * branch-and-bound limits or epsilons.
          */
         protected MILP configure(final MILP solver, final Optimisation.Options options) throws Exception {
 
             if (options.iterations_abort > 0 && options.iterations_abort < Integer.MAX_VALUE) {
                 solver.setNumMaxIterationForSingleSimplex(options.iterations_abort);
+            }
+
+            // SSC-LP's own default (from 5.1) is to use all cores, up to 16 – it caps any larger number at that
+            int parallelism = options.getParallelism();
+            if (parallelism > 0) {
+                solver.setThreadsNumber(parallelism);
             }
 
             return solver;
@@ -251,7 +258,9 @@ public final class SolverSSCLP implements Optimisation.Solver {
                 return Optimisation.State.INFEASIBLE;
             case MAX_ITERATIUM:
             case MAX_NUM_SIMPLEX:
-                return Optimisation.State.APPROXIMATE;
+                // Stopped by a limit. SSC-LP keeps no solution then, not even the best integer one found so
+                // far, so there is nothing approximate to return.
+                return Optimisation.State.FAILED;
             default:
                 return Optimisation.State.FAILED;
         }

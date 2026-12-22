@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 > Corresponds to changes in the `develop` branch since the last release
 
+### Added
+
+- The parallelism setting (`Options.getParallelism()`) is passed to SSC-LP's MILP solver as its number of threads. From SSC-LP 5.1 the MILP solver is parallel, by default using all cores up to 16; before, it used a single thread. SSC-LP's LP solver is single-threaded.
+
+### Changed
+
+- Updated SSC-LP to 5.1.1.
+
+### Fixed
+
+- A solve stopped by one of SSC-LP's limits (`MAX_ITERATIUM` or `MAX_NUM_SIMPLEX`) returns state `FAILED`. Previously it was `APPROXIMATE`, though SSC-LP returns no solution in that case.
+
 ## [1.0.0] – 2026-12-14
 
 Built with ojAlgo 58.1.1 and SSC-LP 5.0.4.
