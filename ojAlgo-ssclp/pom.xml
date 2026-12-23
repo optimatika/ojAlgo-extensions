@@ -15,7 +15,7 @@
         <dependency>
             <groupId>org.ssclab</groupId>
             <artifactId>SSC-LP</artifactId>
-            <version>5.1.2</version>
+            <version>5.1.5</version>
         </dependency>
     </dependencies>
 </project>
